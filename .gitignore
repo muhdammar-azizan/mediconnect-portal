@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+wallet/
+Wallet_*.zip
+*.pem
+*.key
+*.p12
+*.sso
+
+# Logs
+*.log
