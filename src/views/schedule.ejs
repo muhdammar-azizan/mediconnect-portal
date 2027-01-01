@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<%- include('partials/page-title', { heading: 'My schedule', description: '30-minute slots. Close a slot to stop new bookings.' }) %>
+<form class="toolbar" method="get" action="/schedule">
+  <input type="date" name="date" value="<%= date %>" aria-label="Date" required>
+  <button type="submit" class="button button-outline">Show day</button>
+</form>
+<div class="grid grid-4">
+  <% for (const slot of slots) { %>
+    <article class="card slot">
+      <strong><%= slot.time %></strong>
+      <span class="status status-<%= slot.state %>"><%= slot.state.toUpperCase() %></span>
+      <% if (slot.state === 'open' || slot.state === 'closed') { %>
+        <form method="post" action="/schedule">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="date" value="<%= date %>">
+          <input type="hidden" name="time" value="<%= slot.time %>">
+          <input type="hidden" name="action" value="<%= slot.state === 'open' ? 'close' : 'open' %>">
+          <button type="submit" class="link-button"><%= slot.state === 'open' ? 'Close slot' : 'Open slot' %></button>
+        </form>
+      <% } %>
+    </article>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

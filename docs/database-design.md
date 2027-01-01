@@ -7,11 +7,11 @@ Oracle Autonomous Database 26ai. Login diurus oleh OCI Identity Domains, jadi **
 | `clinics` | id, name | A |
 | `providers` | id, clinic_id (FK), identity_id (unique, boleh kosong), email (unique), full_name, specialty, phone | A |
 | `patients` | id, clinic_id (FK, klinik yang mendaftarkan), identity_id (unique, boleh kosong), email (unique), full_name, date_of_birth, phone | A |
-| `appointments` | id, patient_id (FK), provider_id (FK), start_time, status, reason, symptoms, video_link, created_at, updated_at | A |
+| `appointments` | id, patient_id (FK), provider_id (FK), start_time, status, reason, symptoms, created_at, updated_at | A |
 | `sessions` | session_id, data, expires_at | A |
-| `schedule_slots` | id, provider_id (FK), start_time, is_open | B |
-| `symptom_analyses` | id, appointment_id (FK, unique), key_phrases, masked_text, status, created_at | B |
-| `consultation_notes` | id, appointment_id (FK, unique), notes, prescription, created_at | B |
+| `closed_slots` | provider_id (FK), start_time | B |
+| `symptom_analyses` | appointment_id (PK, FK), status, source, key_phrases, masked_text, created_at | B |
+| `consultation_notes` | appointment_id (PK, FK), notes, prescription, created_at | B |
 
 ## Peraturan
 - `identity_id` diisi semasa login pertama, dipadankan melalui email.
@@ -19,7 +19,7 @@ Oracle Autonomous Database 26ai. Login diurus oleh OCI Identity Domains, jadi **
 - `status`: `PENDING`, `CONFIRMED`, `COMPLETED`, `CANCELLED`.
 - Padam appointment akan padam hasil AI dan nota konsultasinya.
 - Pesakit atau provider yang masih ada appointment (termasuk yang dibatalkan) tak boleh dipadam. Papar mesej jelas.
-- `video_link` ialah link dummy berlabel "Demo".
+- Video ialah page "Demo" sahaja, tiada link disimpan.
 
 ## Akses ikut role
 

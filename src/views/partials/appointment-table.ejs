@@ -1,0 +1,21 @@
+<% if (!items.length) { %>
+  <div class="empty"><h2>No items to display</h2><p>There are no appointments here yet.</p></div>
+<% } else { %>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Date and time</th><th><%= user.role === 'PROVIDER' ? 'Patient' : 'Doctor' %></th><th>Reason</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% for (const item of items) { %>
+          <tr>
+            <td><a href="/appointments/<%= item.id %>"><%= formatDateTime(item.start_time) %></a></td>
+            <td><%= user.role === 'PROVIDER' ? item.patient_name : item.provider_name %></td>
+            <td><%= item.reason %></td>
+            <td><span class="status status-<%= item.status.toLowerCase() %>"><%= item.status %></span></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

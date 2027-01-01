@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-title', { heading: 'Appointment details', description: formatDateTime(item.start_time) }) %>
+<div class="detail">
+  <div>
+    <section class="card">
+      <h2>Summary</h2>
+      <dl>
+        <dt>Status</dt><dd><span class="status status-<%= item.status.toLowerCase() %>"><%= item.status %></span></dd>
+        <dt>Patient</dt><dd><%= item.patient_name %></dd>
+        <dt>Doctor</dt><dd><%= item.provider_name %> (<%= item.specialty %>)</dd>
+        <dt>Reason</dt><dd><%= item.reason %></dd>
+        <dt>Symptoms</dt><dd class="pre"><%= item.symptoms || 'Not provided' %></dd>
+      </dl>
+      <div class="button-row">
+        <% if (['PENDING', 'CONFIRMED'].includes(item.status)) { %>
+          <a class="button" href="/demo-call">Join video call (Demo)</a>
+        <% } %>
+        <% if (canChange) { %>
+          <a class="button button-outline" href="/appointments/<%= item.id %>/edit">Edit</a>
+          <% if (item.status !== 'CANCELLED') { %>
+            <form method="post" action="/appointments/<%= item.id %>/cancel" data-confirm="Cancel this appointment?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="button button-outline">Cancel appointment</button>
+            </form>
+          <% } %>
+        <% } %>
+        <% if (user.role === 'PROVIDER') { %>
+          <form method="post" action="/appointments/<%= item.id %>/delete" data-confirm="Delete this appointment permanently?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="button button-danger">Delete</button>
+          </form>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Consultation note and prescription</h2>
+      <% if (user.role === 'PROVIDER') { %>
+        <form class="form" method="post" action="/appointments/<%= item.id %>/notes">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Clinical notes<textarea name="notes" rows="4" maxlength="2000" required><%= note ? note.notes : '' %></textarea></label>
+          <label>Prescription<textarea name="prescription" rows="3" maxlength="1000"><%= note && note.prescription ? note.prescription : '' %></textarea></label>
+          <button type="submit" class="button">Save note</button>
+        </form>
+        <% if (note) { %>
+          <form method="post" action="/appointments/<%= item.id %>/notes/delete" data-confirm="Delete this consultation note?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="link-button">Delete note</button>
+          </form>
+        <% } %>
+      <% } else if (note) { %>
+        <dl>
+          <dt>Notes</dt><dd class="pre"><%= note.notes %></dd>
+          <dt>Prescription</dt><dd class="pre"><%= note.prescription || 'None' %></dd>
+        </dl>
+      <% } else { %>
+        <p class="muted">Your doctor has not added a note yet.</p>
+      <% } %>
+    </section>
+  </div>
+
+  <% if (user.role === 'PROVIDER') { %>
+    <aside class="card assistant">
+      <h2>Symptom Analyser</h2>
+      <div class="ring" aria-hidden="true"></div>
+      <p class="warning">Not a diagnosis</p>
+      <% if (!analysis) { %>
+        <p class="muted">No symptoms to analyse.</p>
+      <% } else if (analysis.status === 'PENDING') { %>
+        <p class="muted">Analysis in progress. Reload this page in a few seconds.</p>
+      <% } else if (analysis.status === 'FAILED') { %>
+        <p class="muted">The analysis is unavailable. Read the original symptoms instead.</p>
+      <% } else { %>
+        <h3>Key phrases</h3>
+        <p><% for (const phrase of (analysis.key_phrases || '').split(', ').filter(Boolean)) { %><span class="chip"><%= phrase %></span> <% } %></p>
+        <h3>Personal data hidden</h3>
+        <p class="pre"><%= analysis.masked_text %></p>
+        <p class="muted">Source: <%= analysis.source === 'oci' ? 'OCI Language' : 'Mock result (local testing)' %></p>
+      <% } %>
+    </aside>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

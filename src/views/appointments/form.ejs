@@ -1,0 +1,65 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-title', { heading: title }) %>
+<% if (error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
+
+<form class="card form" method="get" action="<%= current ? '/appointments/' + current.id + '/edit' : '/appointments/new' %>">
+  <h2>1. Choose <%= !current && user.role === 'PATIENT' ? 'doctor and date' : 'date' %></h2>
+  <% if (!current && user.role === 'PATIENT') { %>
+    <label>Doctor
+      <select name="providerId" required>
+        <option value="">Select a doctor</option>
+        <% for (const doctor of doctors) { %>
+          <option value="<%= doctor.id %>" <%= doctor.id === values.providerId ? 'selected' : '' %>><%= doctor.full_name %> - <%= doctor.specialty %> (<%= doctor.clinic_name %>)</option>
+        <% } %>
+      </select>
+    </label>
+  <% } %>
+  <label>Date
+    <input type="date" name="date" value="<%= values.date %>" min="<%= current ? '' : today %>" required>
+  </label>
+  <button type="submit" class="button button-outline">Show available slots</button>
+</form>
+
+<% if (values.date && values.providerId) { %>
+  <form class="card form" method="post" action="<%= current ? '/appointments/' + current.id : '/appointments' %>">
+    <h2>2. Appointment details</h2>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="providerId" value="<%= values.providerId %>">
+    <input type="hidden" name="date" value="<%= values.date %>">
+    <% if (!current && user.role === 'PROVIDER') { %>
+      <label>Patient
+        <select name="patientId" required>
+          <option value="">Select a patient</option>
+          <% for (const patient of patients) { %>
+            <option value="<%= patient.id %>" <%= String(patient.id) === String(values.patientId) ? 'selected' : '' %>><%= patient.full_name %> (<%= patient.email %>)</option>
+          <% } %>
+        </select>
+      </label>
+    <% } %>
+    <label>Time
+      <select name="time" required>
+        <option value=""><%= times.length ? 'Select a time' : 'No free slot on this date' %></option>
+        <% for (const time of times) { %>
+          <option <%= time === (values.time || currentTime) ? 'selected' : '' %>><%= time %></option>
+        <% } %>
+      </select>
+    </label>
+    <label>Reason for visit
+      <input type="text" name="reason" value="<%= values.reason || '' %>" maxlength="300" required>
+    </label>
+    <label>Symptoms (optional, in English)
+      <textarea name="symptoms" rows="4" maxlength="1000"><%= values.symptoms || '' %></textarea>
+    </label>
+    <% if (current && user.role === 'PROVIDER') { %>
+      <label>Status
+        <select name="status">
+          <% for (const status of statuses) { %>
+            <option <%= status === (values.status || current.status) ? 'selected' : '' %>><%= status %></option>
+          <% } %>
+        </select>
+      </label>
+    <% } %>
+    <button type="submit" class="button"><%= current ? 'Save changes' : 'Confirm booking' %></button>
+  </form>
+<% } %>
+<%- include('../partials/footer') %>

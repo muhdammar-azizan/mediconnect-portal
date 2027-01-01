@@ -1,0 +1,7 @@
+<nav class="sidebar" aria-label="Records">
+  <h2>Records</h2>
+  <a href="/patients" class="<%= path.startsWith('/patients') || locals.section === 'patients' ? 'active' : '' %>">Patients</a>
+  <a href="/providers" class="<%= locals.section === 'providers' ? 'active' : '' %>">Providers</a>
+  <a href="/appointments">Appointments</a>
+  <a href="/schedule">My schedule</a>
+</nav>

@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<div class="with-sidebar">
+  <%- include('../partials/records-nav', { section: 'patients' }) %>
+  <div>
+    <%- include('../partials/page-title', { heading: 'Patients', description: 'Patients registered by or seen at your clinic.' }) %>
+    <form class="toolbar" method="get" action="/patients">
+      <input type="search" name="q" value="<%= search %>" maxlength="100" placeholder="Search and filter" aria-label="Search patients">
+      <button type="submit" class="button button-outline">Search</button>
+    </form>
+    <p><a class="button" href="/patients/new">Add patient</a></p>
+    <div class="card table-scroll">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% for (const item of items) { %>
+            <tr>
+              <td><%= item.full_name %></td><td><%= item.email %></td><td><%= item.phone %></td><td><%= item.date_of_birth %></td>
+              <%- include('../partials/row-actions', { base: '/patients', id: item.id, canDelete: true }) %>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+      <% if (!items.length) { %><div class="empty"><h2>No items to display</h2><p>Add a patient or try a different search.</p></div><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

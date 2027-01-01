@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-title', { heading: title }) %>
+<% if (error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
+<form class="card form" method="post" action="<%= current ? '/providers/' + current.id : '/providers' %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label>Email (used to link the log in)<input type="email" name="email" value="<%= values.email || '' %>" maxlength="254" required></label>
+  <label>Full name<input type="text" name="fullName" value="<%= values.fullName || '' %>" maxlength="120" required></label>
+  <label>Specialty<input type="text" name="specialty" value="<%= values.specialty || '' %>" maxlength="100" required></label>
+  <label>Phone<input type="tel" name="phone" value="<%= values.phone || '' %>" maxlength="20" required></label>
+  <button type="submit" class="button"><%= current ? 'Save changes' : 'Create provider' %></button>
+</form>
+<%- include('../partials/footer') %>

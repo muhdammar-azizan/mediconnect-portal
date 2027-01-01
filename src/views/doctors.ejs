@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<%- include('partials/page-title', { heading: 'Find a doctor', description: 'Accredited clinics and doctor specialties.' }) %>
+<form class="toolbar" method="get" action="/doctors">
+  <input type="search" name="q" value="<%= search %>" maxlength="100" placeholder="Search by name, specialty or clinic" aria-label="Search doctors">
+  <button type="submit" class="button button-outline">Search</button>
+</form>
+<% if (!doctors.length) { %>
+  <div class="card empty"><h2>No items to display</h2><p>Try a different search term.</p></div>
+<% } %>
+<div class="grid grid-3">
+  <% for (const doctor of doctors) { %>
+    <article class="card">
+      <h3><%= doctor.full_name %></h3>
+      <p><%= doctor.specialty %><br><span class="muted"><%= doctor.clinic_name %></span></p>
+      <% if (!user) { %>
+        <a class="button button-outline" href="/login">Log in to book</a>
+      <% } else if (user.role === 'PATIENT') { %>
+        <a class="button button-outline" href="/appointments/new?providerId=<%= doctor.id %>">Book appointment</a>
+      <% } %>
+    </article>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

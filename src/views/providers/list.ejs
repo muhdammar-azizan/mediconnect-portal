@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="with-sidebar">
+  <%- include('../partials/records-nav', { section: 'providers' }) %>
+  <div>
+    <%- include('../partials/page-title', { heading: 'Providers', description: 'Healthcare providers in your clinic.' }) %>
+    <p><a class="button" href="/providers/new">Add provider</a></p>
+    <div class="card table-scroll">
+      <table>
+        <thead><tr><th>Name</th><th>Specialty</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% for (const item of items) { %>
+            <tr>
+              <td><%= item.full_name %></td><td><%= item.specialty %></td><td><%= item.email %></td><td><%= item.phone %></td>
+              <%- include('../partials/row-actions', { base: '/providers', id: item.id, canDelete: item.id !== user.id }) %>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

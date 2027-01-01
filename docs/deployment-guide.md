@@ -40,7 +40,18 @@ chmod 600 .env
 Database guna TLS tanpa wallet (node-oracledb Thin mode). IP VM sudah dibenarkan.
 
 ## 5. Service dan Nginx
-Fail systemd dan Nginx akan disediakan dalam `deploy/`. Node.js dengar pada `127.0.0.1:3000`, Nginx di port 80/443.
+
+Dalam `.env` server: `APP_URL=https://161-118-214-232.sslip.io` dan `AI_MODE=oci`.
+
+```bash
+sudo cp deploy/mediconnect.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now mediconnect
+sudo cp deploy/nginx.conf /etc/nginx/conf.d/mediconnect.conf
+sudo nginx -t && sudo systemctl enable --now nginx
+```
+
+Semak log: `journalctl -u mediconnect -f`
 
 ## 6. SELinux
 Benarkan Nginx berhubung dengan Node.js:

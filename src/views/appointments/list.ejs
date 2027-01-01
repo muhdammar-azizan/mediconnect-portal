@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-title', { heading: 'Appointments', description: 'All your appointments, newest first.' }) %>
+<form class="toolbar" method="get" action="/appointments">
+  <input type="search" name="q" value="<%= search %>" maxlength="100" placeholder="Search and filter" aria-label="Search appointments">
+  <button type="submit" class="button button-outline">Search</button>
+</form>
+<p><a class="button" href="/appointments/new">Book appointment</a></p>
+<div class="card"><%- include('../partials/appointment-table', { items }) %></div>
+<%- include('../partials/footer') %>

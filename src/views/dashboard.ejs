@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<%- include('partials/page-title', { heading: 'Home', description: user.clinic_name ? 'Clinic: ' + user.clinic_name : 'Welcome, ' + user.full_name }) %>
+<div class="banner">
+  <div>
+    <h2><%= user.role === 'PROVIDER' ? 'Manage your consultations' : 'Need to see a doctor?' %></h2>
+    <p><%= user.role === 'PROVIDER' ? 'Open or close your 30-minute slots for any day.' : 'Pick a doctor and a free slot in a few steps.' %></p>
+  </div>
+  <a class="button button-outline" href="<%= user.role === 'PROVIDER' ? '/schedule' : '/appointments/new' %>">
+    <%= user.role === 'PROVIDER' ? 'Open schedule' : 'Book appointment' %>
+  </a>
+</div>
+<div class="grid grid-3">
+  <% for (const stat of stats) { %>
+    <article class="card stat"><span><%= stat.label %></span><strong><%= stat.value %></strong></article>
+  <% } %>
+</div>
+<div class="dashboard">
+  <section class="card resources">
+    <h2>Appointments</h2>
+    <div class="side-tabs">
+      <nav aria-label="Appointment groups">
+        <% for (const [key, label] of [['upcoming', 'Upcoming'], ['past', 'Past'], ['cancelled', 'Cancelled']]) { %>
+          <a href="/dashboard?tab=<%= key %>" class="<%= tab === key ? 'active' : '' %>"><%= label %></a>
+        <% } %>
+      </nav>
+      <div><%- include('partials/appointment-table', { items }) %></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Quick actions</h2>
+    <ul class="actions">
+      <li><small>Appointments</small><a href="/appointments/new">Book an appointment</a></li>
+      <% if (user.role === 'PROVIDER') { %>
+        <li><small>Records</small><a href="/patients/new">Add a patient</a></li>
+        <li><small>Records</small><a href="/providers/new">Add a provider</a></li>
+      <% } else { %>
+        <li><small>Directory</small><a href="/doctors">Find a doctor</a></li>
+        <li><small>Account</small><a href="/profile">Update my profile</a></li>
+      <% } %>
+    </ul>
+  </section>
+</div>
+<%- include('partials/footer') %>

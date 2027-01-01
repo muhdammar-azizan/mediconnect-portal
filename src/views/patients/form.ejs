@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-title', { heading: title }) %>
+<% if (error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
+<form class="card form" method="post" action="<%= current ? '/patients/' + current.id : '/patients' %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label>Email (used to link the log in)<input type="email" name="email" value="<%= values.email || '' %>" maxlength="254" required></label>
+  <%- include('../partials/patient-fields') %>
+  <button type="submit" class="button"><%= current ? 'Save changes' : 'Create patient' %></button>
+</form>
+<%- include('../partials/footer') %>

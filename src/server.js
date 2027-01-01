@@ -1,12 +1,10 @@
 const app = require('./app');
+const env = require('./config/env');
 
-const port = Number(process.env.PORT) || 3000;
 // Listen on localhost by default; Nginx forwards public traffic to the app
-const host = process.env.HOST || '127.0.0.1';
-
-app.listen(port, host, (error) => {
+app.listen(env.port, env.host, (error) => {
   if (error) {
     throw error;
   }
-  console.log(`Server running on http://${host}:${port}`);
+  console.log(`Server running on ${env.appUrl}`);
 });

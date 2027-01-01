@@ -1,0 +1,9 @@
+<td class="row-actions">
+  <a href="<%= base %>/<%= id %>/edit">Edit</a>
+  <% if (canDelete) { %>
+    <form method="post" action="<%= base %>/<%= id %>/delete" data-confirm="Delete this record permanently?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="link-button danger">Delete</button>
+    </form>
+  <% } %>
+</td>

@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<%- include('partials/page-title', { heading: 'My profile', description: user.email }) %>
+<% if (error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
+<form class="card form" method="post" action="/profile">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <%- include('partials/patient-fields') %>
+  <button type="submit" class="button">Save changes</button>
+</form>
+<%- include('partials/footer') %>

@@ -1,0 +1,50 @@
+<%- include('head') %>
+<body>
+<header class="topbar">
+  <button type="button" class="icon-button" data-drawer-toggle aria-label="Open menu">&#9776;</button>
+  <a class="brand" href="<%= user ? '/dashboard' : '/' %>">
+    <span class="brand-mark"><img src="/img/logo.png" alt=""></span>
+    <span>MediConnect</span>
+  </a>
+  <form class="top-search" method="get" action="<%= user ? (user.role === 'PROVIDER' ? '/patients' : '/doctors') : '/doctors' %>" role="search">
+    <input type="search" name="q" aria-label="Search" maxlength="100"
+      placeholder="<%= user && user.role === 'PROVIDER' ? 'Search patients by name or email' : 'Search doctors, specialties and clinics' %>">
+  </form>
+  <% if (user) { %>
+    <span class="role-badge"><%= user.role === 'PROVIDER' ? 'Healthcare Provider' : 'Patient' %></span>
+    <details class="profile">
+      <summary aria-label="Profile menu"><%= user.full_name.charAt(0) %></summary>
+      <div class="profile-menu">
+        <strong>Profile</strong>
+        <span><%= user.full_name %></span>
+        <span><%= user.email %></span>
+        <% if (user.clinic_name) { %><span>Clinic: <%= user.clinic_name %></span><% } %>
+        <hr>
+        <form method="post" action="/auth/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="link-button">Sign out</button>
+        </form>
+      </div>
+    </details>
+  <% } else { %>
+    <a class="button button-light" href="/login">Log in</a>
+  <% } %>
+</header>
+
+<div class="backdrop" data-drawer-toggle></div>
+<nav class="drawer" aria-label="Main">
+  <button type="button" class="icon-button" data-drawer-toggle aria-label="Close menu">&#10005;</button>
+  <% const links = !user
+       ? [['/', 'Home'], ['/doctors', 'Find a doctor'], ['/login', 'Log in']]
+       : user.role === 'PROVIDER'
+         ? [['/dashboard', 'Home'], ['/appointments', 'Appointments'], ['/schedule', 'My schedule'], ['/patients', 'Patients'], ['/providers', 'Providers']]
+         : [['/dashboard', 'Home'], ['/appointments', 'Appointments'], ['/doctors', 'Find a doctor'], ['/profile', 'My profile']]; %>
+  <% for (const [href, label] of links) { %>
+    <a href="<%= href %>" class="<%= path === href || (href !== '/' && path.startsWith(href + '/')) ? 'active' : '' %>"><%= label %></a>
+  <% } %>
+</nav>
+
+<main>
+<% if (flash) { %>
+  <p class="alert alert-<%= flash.type %>" role="status"><%= flash.message %></p>
+<% } %>
