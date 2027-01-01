@@ -48,6 +48,17 @@ app.use(
   })
 );
 
+// The browser follows a redirect at once, so the session must be stored before it is sent
+app.use((req, res, next) => {
+  const redirect = res.redirect.bind(res);
+  res.redirect = (url) => {
+    const { session } = req;
+    if (!session || !(session.flash || session.user || session.oidc)) return redirect(url);
+    session.save((error) => (error ? next(error) : redirect(url)));
+  };
+  next();
+});
+
 app.use((req, res, next) => {
   res.locals.user = null;
   res.locals.csrfToken = '';
