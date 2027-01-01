@@ -1,26 +1,31 @@
-# Panduan Deploy ke OCI VM (Ubuntu)
+# Panduan Deploy ke OCI VM (Oracle Linux 9)
 
-## 1. Buka port
-- VCN Security List / NSG: benarkan TCP 80 dan 443. Port 22 untuk IP anda sahaja. Jangan buka 3000.
-- Dalam VM (image Ubuntu OCI ada iptables sendiri):
+VM: `mediconnect-vm`, user `opc`, IP `161.118.214.232`
+URL: `https://161-118-214-232.sslip.io`
 
-```bash
-sudo iptables -I INPUT -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT -p tcp --dport 443 -j ACCEPT
-sudo netfilter-persistent save
-```
-
-## 2. Pasang perisian
+## 1. Sambung SSH
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
-sudo apt-get install -y nodejs git nginx
+ssh -i <path-to-private-key> opc@161.118.214.232
 ```
 
-## 3. Sambung ke Autonomous Database
-- Guna node-oracledb Thin mode (tak perlu Oracle Client).
-- Muat turun wallet dari OCI Console, salin ke VM di luar folder project, contoh `/opt/mediconnect/wallet`.
-- Had akses database kepada IP VM jika boleh.
+## 2. Buka firewall
+Port 22, 80 dan 443 sudah dibuka di OCI. Dalam server:
+
+```bash
+sudo systemctl enable --now firewalld
+sudo firewall-cmd --permanent --add-service=ssh --add-service=http --add-service=https
+sudo firewall-cmd --reload
+```
+
+Jangan buka port 3000.
+
+## 3. Pasang perisian
+
+```bash
+curl -fsSL https://rpm.nodesource.com/setup_24.x | sudo bash -
+sudo dnf install -y nodejs git nginx
+```
 
 ## 4. Ambil code dan set environment
 
@@ -28,22 +33,28 @@ sudo apt-get install -y nodejs git nginx
 git clone <repo-url> mediconnect-portal
 cd mediconnect-portal
 npm ci --omit=dev
-cp .env.example .env   # fill in real values, then: chmod 600 .env
+cp .env.example .env   # fill in real values
+chmod 600 .env
 ```
 
-## 5. Jalankan sebagai service
-Guna systemd supaya app hidup semula selepas reboot. Fail config akan disediakan dalam `deploy/`.
+Database guna TLS tanpa wallet (node-oracledb Thin mode). IP VM sudah dibenarkan.
 
-## 6. Nginx
-Nginx terima port 80/443 dan hantar ke `http://127.0.0.1:3000`.
+## 5. Service dan Nginx
+Fail systemd dan Nginx akan disediakan dalam `deploy/`. Node.js dengar pada `127.0.0.1:3000`, Nginx di port 80/443.
 
-## 7. HTTPS
-Perlukan domain (boleh guna subdomain percuma seperti DuckDNS) yang menghala ke IP VM.
+## 6. SELinux
+Benarkan Nginx berhubung dengan Node.js:
 
 ```bash
-sudo apt-get install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d <your-domain>
+sudo setsebool -P httpd_can_network_connect 1
 ```
 
-## Perhatian
-Autonomous Database Always Free akan berhenti sendiri selepas 7 hari tak digunakan. Pastikan ia hidup semasa projek disemak.
+## 7. HTTPS
+
+```bash
+sudo dnf install -y oracle-epel-release-el9
+sudo dnf install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d 161-118-214-232.sslip.io --redirect
+```
+
+Jika kena had Let's Encrypt, bincang dahulu sebelum tukar domain kerana URL baru perlu didaftarkan di OCI.

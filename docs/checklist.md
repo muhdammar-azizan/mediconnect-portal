@@ -1,28 +1,37 @@
 # Senarai Semak Prototaip
 
-## CRUD (10 markah)
-- [ ] Temujanji: create, read, update, delete
-- [ ] Rekod pesakit/provider: create, read, update, delete
-- [ ] Data disimpan dalam Autonomous Database
-- [ ] Screenshot UI dan database console untuk setiap operasi
+## Ujian awal
+- [ ] SSH ke VM
+- [ ] Sambungan database dari laptop dan VM
+- [ ] Group ada dalam ID token atau userinfo
+- [ ] JWKS boleh dibaca (tiada ralat 401)
 
-## Login dan role (5 markah)
-- [ ] Daftar, log masuk, log keluar
-- [ ] Password di-hash
-- [ ] Session disemak pada setiap page yang dilindungi
-- [ ] Role disemak di backend
-- [ ] Pesakit tak boleh buka page doktor atau rekod orang lain
-- [ ] Screenshot bersebelahan: doktor lawan pesakit
+## A. Wajib
+- [ ] CRUD appointment, pesakit dan provider
+- [ ] Delete memadam baris sebenar
+- [ ] Padam pesakit yang ada appointment dihalang
+- [ ] Login dan logout melalui OCI, dua role
+- [ ] Session dan role disemak di server pada setiap request
+- [ ] Pesakit hanya akses data sendiri
+- [ ] Dibuka melalui URL awam dengan HTTPS
 
-## Deployment (5 markah)
-- [ ] App hidup di OCI VM
-- [ ] Boleh dibuka melalui IP awam atau domain
-- [ ] Screenshot OCI Console (IP) dan browser (URL sama)
+## B. Selepas A
+- [ ] Symptom Analyser ("Not a diagnosis", PII disembunyikan penuh, booking tetap berjaya jika AI gagal)
+- [ ] Slot jadual
+- [ ] Nota dan preskripsi
+- [ ] Halaman awam senarai doktor
+
+## C. Jika sempat
+- [ ] Pendaftaran sendiri
 
 ## Keselamatan
-- [ ] Semua SQL guna bind variable
-- [ ] Output EJS di-escape (`<%= %>`)
-- [ ] CSRF token pada semua form
-- [ ] Had cubaan log masuk
-- [ ] Tiada password, .env, key atau wallet dalam git
+- [ ] Bind variables, CSRF token, cookie selamat
+- [ ] State, nonce dan PKCE semasa login
+- [ ] User database khas, bukan ADMIN
+- [ ] Tiada .env, password, client secret atau SSH key dalam git
 - [ ] Data dummy sahaja
+
+## Bukti screenshot
+- [ ] Setiap operasi CRUD: web UI dan database console
+- [ ] Paparan doktor dan pesakit sebelah-menyebelah
+- [ ] OCI Console (public IP) dan browser (URL awam)
