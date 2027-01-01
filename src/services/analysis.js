@@ -19,6 +19,9 @@ function maskEntities(text, entities) {
     .reduce((result, e) => `${result.slice(0, e.offset)}[${e.type}]${result.slice(e.offset + e.length)}`, text);
 }
 
+// Durations such as "three days" are clinical information; only calendar dates are personal
+const isPersonal = (entity) => entity.type !== 'DATE_TIME' || /\d{1,4}[/-]\d{1,2}|\b(19|20)\d{2}\b/.test(entity.text);
+
 async function analyseWithOci(text) {
   if (!clientPromise) {
     clientPromise = createClient().catch((error) => {
@@ -37,14 +40,16 @@ async function analyseWithOci(text) {
   });
   const piiDocument = pii.batchDetectLanguagePiiEntitiesResult.documents[0];
   if (!piiDocument) throw new Error('PII detection returned no result');
-  const maskedText = maskEntities(text, piiDocument.entities);
+  const maskedText = maskEntities(text, piiDocument.entities.filter(isPersonal));
 
   // Key phrases are extracted from the masked text so they cannot leak personal data
   const phrases = await client.batchDetectLanguageKeyPhrases({
     batchDetectLanguageKeyPhrasesDetails: request(maskedText),
   });
   const phraseDocument = phrases.batchDetectLanguageKeyPhrasesResult.documents[0];
-  const keyPhrases = phraseDocument ? phraseDocument.keyPhrases.map((item) => item.text) : [];
+  // Drop phrases made from the mask labels themselves, such as "person"
+  const labels = new Set(piiDocument.entities.map((entity) => entity.type.toLowerCase()));
+  const keyPhrases = (phraseDocument?.keyPhrases || []).map((item) => item.text).filter((item) => !labels.has(item.toLowerCase()));
 
   return { maskedText, keyPhrases };
 }
@@ -106,4 +111,4 @@ function start(appointmentId, text) {
   run(appointmentId, text).catch((error) => console.error('Symptom analysis failed:', error.message));
 }
 
-module.exports = { start, findByAppointment, maskEntities };
+module.exports = { start, findByAppointment, maskEntities, isPersonal };
