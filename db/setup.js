@@ -22,12 +22,12 @@ async function addTestAccounts(connection) {
   }
   await connection.execute(
     `INSERT INTO providers (clinic_id, email, full_name, specialty, phone)
-     SELECT id, :email, 'Dr. Test Demo', 'General Practice', '012-0000000' FROM clinics WHERE name = 'Klinik Sejahtera'`,
+     SELECT id, :email, 'Dr. Nur Aisyah Rahman', 'General Practice', '012-0000000' FROM clinics WHERE name = 'Klinik Sejahtera'`,
     { email: SEED_PROVIDER_EMAIL.toLowerCase() }
   );
   await connection.execute(
     `INSERT INTO patients (clinic_id, email, full_name, date_of_birth, phone)
-     SELECT id, :email, 'Test Patient', DATE '2000-01-01', '013-0000000' FROM clinics WHERE name = 'Klinik Sejahtera'`,
+     SELECT id, :email, 'Ahmad Danial Ismail', DATE '2000-01-01', '013-0000000' FROM clinics WHERE name = 'Klinik Sejahtera'`,
     { email: SEED_PATIENT_EMAIL.toLowerCase() }
   );
 }

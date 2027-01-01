@@ -14,3 +14,6 @@ Wallet_*.zip
 
 # Logs
 *.log
+
+# Evidence screenshots
+screenshots/
